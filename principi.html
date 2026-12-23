@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pamatprincipi — Latvijas Sapnis</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:'Inter',sans-serif;background:#f5f7f4;color:#1a1a2e}
+.sp{padding:3rem 1.5rem}
+.btn{display:inline-block;background:#2d7a5a;color:#fff;padding:.7rem 1.6rem;border-radius:.6rem;font-weight:600;text-decoration:none}
+.btn:hover{background:#1f5f42}
+.lang-btn{padding:.2rem .6rem;border-radius:.4rem;cursor:pointer;font-size:.8rem}
+.lang-btn.active{background:#2d7a5a;color:#fff}
+</style>
+</head>
+<body>
+<header class="bg-[#0a1f2e] text-white p-4 flex justify-between items-center">
+<a href="index.html" class="font-bold text-lg">Latvijas Sapnis</a>
+<div class="flex gap-2">
+<button class="lang-btn active" onclick="setLang('lv')">LV</button>
+<button class="lang-btn" onclick="setLang('ru')">RU</button>
+</div>
+</header>
+
+<main class="max-w-3xl mx-auto sp">
+<h1 id="title" class="text-2xl md:text-3xl font-bold mb-6">Pamatprincipi</h1>
+<div id="content" class="space-y-6"></div>
+<a href="index.html" class="btn mt-8 inline-block" id="back">Atpakaļ</a>
+</main>
+
+<script>
+const DATA={
+lv:[
+['1. Vispārīgie noteikumi',[
+'1.1. «Latvijas Sapnis» (LS) ir brīvprātīga sabiedriska apvienība, kas darbojas Latvijas teritorijā.',
+'1.2. Apvienība ir ārpus politikas.',
+'1.3. Mērķis — apvienot cilvēkus savstarpējai palīdzībai, drošībai un valsts attīstībai caur «labestības punktiem».']],
+['2. Vērtības un morāles principi',[
+'2.1. Sirdsapziņa — katra dalībnieka uzvedības pamats. Mēs nemānām, nenodarām ļaunu, palīdzam tuvākajam.',
+'2.2. Cieņa — nekādas nesaticības pēc tautības, reliģijas, dzimuma vai citām pazīmēm.',
+'2.3. Latvijas labums — visas darbības vērstas tikai uz valsts un tās iedzīvotāju drošību un labklājību.',
+'2.4. Caurspīdīgums — kopējā kase ir publiska, visi redz, kur tiek novirzīti līdzekļi.',
+'2.5. Brīvprātība — dalība ir brīva, izstāšanās jebkurā brīdī.']],
+['3. Dalība',[
+'3.1. Pievienoties var jebkurš cilvēks, kas atbalsta apvienības mērķus.',
+'3.2. Reģistrācija vietnē. Nākotnē — personas verifikācija (KYC).',
+'3.3. Dalībniekam ir tiesības: balsot, ierosināt projektus, saņemt labestības punktus, izmantot kopienas pakalpojumus.',
+'3.4. Dalībnieka pienākums: ievērot principus, rīkoties pēc sirdsapziņas, nenodarīt kaitējumu apvienības reputācijai.']],
+['4. Labestības punkti un kase',[
+'4.1. Labestības punkti ir apvienības iekšējie punkti, kas nav naudas valūta.',
+'4.2. Punktus var apmainīt pret precēm un pakalpojumiem kopienā.',
+'4.3. Daļa līdzekļu (20%) tiek novirzīta apvienības attīstībai.',
+'4.4. Kopējā kase ir atvērta: visi ieņēmumi un izdevumi ir redzami dalībniekiem.']],
+['5. Pārvaldība un balsošana',[
+'5.1. Nozaru vadītājus ievēl ar dalībnieku kopējo balsojumu.',
+'5.2. Balsojums tiek fiksēts blokķēdē — to nevar viltoft.',
+'5.3. Katrs dalībnieks var ierosināt iniciatīvu (pūlu) un atbalstīt to ar punktiem.']],
+['6. Referālā programma',[
+'6.1. Par katru uzaicināto, kas reģistrējies, uzaicinātājs saņem 1 labestības punktu.',
+'6.2. Punkti ir dalāmi (kā Bitcoin), lai veicinātu pat minimālu ieguldījumu.']],
+['7. Punkti reģistrācijā (nākotnei)',[
+'7.1. Katrs reģistrētais saņem 5 punktus bez maksas (pamata līmenis).',
+'7.2. Ja ir līdzekļi, dalībnieks var uzreiz nopirkt 5 punktus par 5 € (minimālais maksājums).',
+'7.3. Tas tiek darīts, lai izvairītos no 50% problēmas (viens cilvēks nevar nopirkt vairāk nekā pusi no visiem punktiem) un nodrošinātu vienmērīgu sadalījumu blokķēdes izveidē. Precīzi noteikumi tiks aprakstīti un aprēķināti vēlāk.',
+'7.4. Maznodrošinātie, pensionāri, invalīdi tiek atbrīvoti no maksas un saņem 5 punktus.',
+'7.5. Punktu paketes ar bonusiem (piemēram, 1000 € → 1200 punktu).']],
+['8. Nobeigums',[
+'8.1. Principus var papildināt ar kopēju balsojumu.',
+'8.2. Apvienība darbojas tikai Latvijas un tās iedzīvotāju labā.']]
+],
+ru:[
+['1. Общие положения',[
+'1.1. «Latvijas Sapnis» (LS) — добровольное общественное объединение граждан, действующее на территории Латвии.',
+'1.2. Товарищество вне политики.',
+'1.3. Цель — объединить людей для взаимопомощи, безопасности и развития страны через «пункты добра».']],
+['2. Ценности и моральные принципы',[
+'2.1. Совесть — основа поведения каждого участника. Мы не обманываем, не вредим, помогаем ближнему.',
+'2.2. Уважение — никакой вражды по национальности, религии, полу или иным признакам.',
+'2.3. Благо Латвии — все действия направлены только на безопасность и процветание страны и её жителей.',
+'2.4. Прозрачность — общая касса публична, каждый видит, куда идут средства.',
+'2.5. Добровольность — участие свободное, выход в любой момент.']],
+['3. Членство',[
+'3.1. Вступить может любой человек, поддерживающий цели товарищества.',
+'3.2. Регистрация на сайте. В будущем — верификация личности (KYC).',
+'3.3. Член имеет право: голосовать, предлагать проекты, получать пункты добра, пользоваться услугами сообщества.',
+'3.4. Член обязан: соблюдать принципы, действовать по совести, не вредить репутации товарищества.']],
+['4. Пункты добра и касса',[
+'4.1. Пункты добра — внутренние баллы товарищества, не являющиеся денежной валютой.',
+'4.2. Баллы можно обменивать на товары и услуги внутри сообщества.',
+'4.3. Часть средств (20%) идёт на развитие товарищества.',
+'4.4. Общая касса открыта: все поступления и расходы видны участникам.']],
+['5. Управление и голосование',[
+'5.1. Руководители отраслей избираются общим голосованием участников.',
+'5.2. Голосование фиксируется в блокчейне — его нельзя подделать.',
+'5.3. Каждый участник может предложить инициативу (пул) и поддержать её баллами.']],
+['6. Реферальная программа',[
+'6.1. За каждого приглашённого, который зарегистрировался, пригласивший получает 1 балл добра.',
+'6.2. Баллы дробятся (как в биткоине), чтобы поощрять даже минимальный вклад.']],
+['7. Баллы при регистрации (на будущее)',[
+'7.1. Каждый зарегистрированный получает 5 баллов бесплатно (базовый уровень).',
+'7.2. При наличии средств участник может сразу купить 5 баллов за 5 € (минимальный платёж).',
+'7.3. Это делается для того, чтобы избежать проблемы 50% (один человек не может скупить более половины всех баллов) и обеспечить равномерное распределение при создании блокчейна. Точные правила будут прописаны и подсчитаны позже.',
+'7.4. Малоимущие, пенсионеры, инвалиды освобождаются от оплаты и получают 5 баллов.',
+'7.5. Пакеты баллов с бонусами (например, 1000 € → 1200 баллов).']],
+['8. Заключение',[
+'8.1. Принципы могут быть дополнены общим голосованием.',
+'8.2. Товарищество действует только на благо Латвии и её жителей.']]
+]
+};
+
+function setLang(l){
+document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent.toLowerCase()===l));
+document.getElementById('title').textContent=l==='lv'?'Pamatprincipi':'Основные принципы';
+document.getElementById('back').textContent=l==='lv'?'Atpakaļ':'Назад';
+document.getElementById('content').innerHTML=DATA[l].map(sec=>`<div><h2 class="text-xl font-bold mb-2">${sec[0]}</h2><ul class="space-y-2 text-gray-700">${sec[1].map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
+}
+setLang('lv');
+</script>
+</body>
+</html>
