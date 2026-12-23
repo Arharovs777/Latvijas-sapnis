@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latvijas Sapnis — sabiedriskā organizācija</title>
+    <meta name="description" content="Latvijas Sapnis (LS) — sabiedriskā organizācija, kas apvieno cilvēkus labestības punktu apmaiņai, sabiedriskajām iniciatīvām un kopīgai labklājībai Latvijā. Ārpus politikas.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0a1f2e;
+            --primary-mid: #1a3a4a;
+            --accent-green: #2d7a5a;
+            --accent-gold: #c8a84e;
+            --bg-light: #f5f7f4;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: #1a1a2e; }
+        .bg-primary-dark { background-color: var(--primary-dark); }
+        .bg-primary-mid { background-color: var(--primary-mid); }
+        .bg-accent-green { background-color: var(--accent-green); }
+        .text-accent-gold { color: var(--accent-gold); }
+        .border-accent-green { border-color: var(--accent-green); }
+        .hover\:bg-accent-green-dark:hover { background-color: #1f5f42; }
+        .section-padding { padding: 4rem 1.5rem; }
+        @media (min-width: 768px) { .section-padding { padding: 5rem 2rem; } }
+        @media (min-width: 1024px) { .section-padding { padding: 6rem 3rem; } }
+        .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+        .lang-btn { transition: background 0.2s; }
+        .lang-btn.active { background: var(--accent-green); color: white; }
+        .modal-overlay { position: fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:100; }
+        .modal-content { background:white; border-radius:1rem; max-width:480px; width:90%; padding:2rem; box-shadow:0 20px 60px rgba(0,0,0,0.3); }
+        #toast { position:fixed; bottom:2rem; right:2rem; background:var(--primary-dark); color:white; padding:1rem 1.5rem; border-radius:0.75rem; opacity:0; transition: opacity 0.4s; z-index:200; pointer-events:none; }
+        #toast.show { opacity:1; }
+        .nav-link { position:relative; cursor:pointer; }
+        .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:var(--accent-gold); transition:width 0.3s; }
+        .nav-link:hover::after { width:100%; }
+        .dashboard-tab { cursor:pointer; border-bottom:3px solid transparent; transition:0.2s; }
+        .dashboard-tab.active { border-color:var(--accent-green); color:var(--accent-green); font-weight:600; }
+        input, select, textarea { border:1px solid #d1d5db; border-radius:0.5rem; padding:0.6rem 0.9rem; width:100%; font-size:0.95rem; transition:border 0.2s; }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent-green); box-shadow:0 0 0 3px rgba(45,122,90,0.15); }
+        .btn-primary { background:var(--accent-green); color:white; padding:0.7rem 1.8rem; border-radius:0.6rem; font-weight:600; transition:background 0.2s; border:none; cursor:pointer; }
+        .btn-primary:hover { background:#1f5f42; }
+        .btn-outline { background:transparent; border:2px solid var(--accent-green); color:var(--accent-green); padding:0.6rem 1.6rem; border-radius:0.6rem; font-weight:600; transition:0.2s; cursor:pointer; }
+        .btn-outline:hover { background:var(--accent-green); color:white; }
+        .icon-svg { width:48px; height:48px; margin:0 auto 0.75rem; display:block; }
+    </style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="bg-primary-dark text-white sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-3 md:py-4 flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+            <span class="text-xl md:text-2xl font-bold tracking-tight">Latvijas Sapnis</span>
+            <span class="text-xs text-accent-gold font-medium hidden sm:inline">(LS)</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-6">
+            <nav class="hidden md:flex items-center gap-5 text-sm font-medium" id="desktop-nav">
+                <a class="nav-link" data-lang="nav-about" href="#about">Par mums</a>
+                <a class="nav-link" data-lang="nav-how" href="#how">Kā tas darbojas</a>
+                <a class="nav-link" data-lang="nav-values" href="#values">Vērtības</a>
+                <a class="nav-link" data-lang="nav-rules" href="#rules">Noteikumi</a>
+                <a class="nav-link" data-lang="nav-join" href="#register">Pievienoties</a>
+            </nav>
+            <div class="flex items-center gap-2">
+                <button class="lang-btn text-xs px-2 py-1 rounded active" data-lang="lv">LV</button>
+                <button class="lang-btn text-xs px-2 py-1 rounded" data-lang="ru">RU</button>
+            </div>
+            <button id="loginBtn" class="btn-outline text-xs py-1.5 px-4 border-white text-white hover:bg-white hover:text-primary-dark">Ienākt</button>
+            <button id="mobileMenuBtn" class="md:hidden text-2xl leading-none">☰</button>
+        </div>
+    </div>
+    <div id="mobileNav" class="hidden md:hidden bg-primary-mid px-4 pb-4 pt-2 text-sm flex flex-col gap-3">
+        <a class="nav-link" data-lang="nav-about" href="#about">Par mums</a>
+        <a class="nav-link" data-lang="nav-how" href="#how">Kā tas darbojas</a>
+        <a class="nav-link" data-lang="nav-values" href="#values">Vērtības</a>
+        <a class="nav-link" data-lang="nav-rules" href="#rules">Noteikumi</a>
+        <a class="nav-link" data-lang="nav-join" href="#register">Pievienoties</a>
+    </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section id="hero" class="bg-primary-dark text-white section-padding pt-20 md:pt-28">
+    <div class="max-w-6xl mx-auto text-center">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" data-lang="hero-title">Latvijas Sapnis <span class="text-accent-gold">(LS)</span></h1>
+        <p class="mt-4 text-lg sm:text-xl md:text-2xl font-light max-w-3xl mx-auto opacity-90" data-lang="hero-slogan">Kopā par drošu un stipru Latviju</p>
+        <p class="mt-3 text-sm opacity-70" data-lang="hero-disclaimer">Ārpus politikas · Bez naida · Latvijas labā</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+            <a href="#register" class="btn-primary text-lg px-8 py-3" data-lang="hero-join">Pievienoties</a>
+            <a href="#about" class="btn-outline text-lg px-8 py-3 border-white text-white hover:bg-white hover:text-primary-dark" data-lang="hero-learn">Uzzināt vairāk</a>
+        </div>
+    </div>
+</section>
+
+<!-- ========== ABOUT ========== -->
+<section id="about" class="section-padding bg-white">
+    <div class="max-w-6xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold text-center mb-3" data-lang="about-title">Par sabiedrisko organizāciju</h2>
+        <p class="text-center text-gray-600 max-w-2xl mx-auto mb-10" data-lang="about-sub">Cilvēku apvienība labestības punktu, pakalpojumu un ideju apmaiņai Latvijas labā.</p>
+        <div id="about-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+</section>
+
+<!-- ========== HOW IT WORKS ========== -->
+<section id="how" class="section-padding bg-gray-50">
+    <div class="max-w-6xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold text-center mb-3" data-lang="how-title">Kā tas darbojas</h2>
+        <p class="text-center text-gray-600 max-w-xl mx-auto mb-10" data-lang="how-sub">Vienkārši soļi, lai sāktu darboties kopienā.</p>
+        <div id="how-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5"></div>
+    </div>
+</section>
+
+<!-- ========== VALUES ========== -->
+<section id="values" class="section-padding bg-primary-dark text-white">
+    <div class="max-w-6xl mx-auto text-center">
+        <h2 class="text-2xl md:text-3xl font-bold mb-3" data-lang="values-title">Mūsu vērtības</h2>
+        <p class="max-w-2xl mx-auto mb-10 opacity-80" data-lang="values-sub">Principi, kas mūs vada.</p>
+        <div id="values-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-6"></div>
+    </div>
+</section>
+
+<!-- ========== RULES / УСТАВ ========== -->
+<section id="rules" class="section-padding bg-white">
+    <div class="max-w-3xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold text-center mb-3" data-lang="rules-title">Noteikumi un pamatprincipi</h2>
+        <p class="text-center text-gray-600 mb-8" data-lang="rules-sub">Īss kopsavilkums. Pilns statūts tiks publicēts vēlāk.</p>
+        <ol class="list-decimal pl-6 space-y-3 text-gray-700" id="rules-list"></ol>
+    </div>
+</section>
+
+<!-- ========== REGISTER FORM ========== -->
+<section id="register" class="section-padding bg-white">
+    <div class="max-w-lg mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold text-center mb-3" data-lang="reg-title">Pievienoties Latvijas Sapnim</h2>
+        <p class="text-center text-gray-500 mb-8" data-lang="reg-sub">Aizpildiet reģistrācijas formu, lai kļūtu par biedru.</p>
+        <form id="registerForm" class="space-y-5" novalidate>
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="reg-name">Vārds, uzvārds</label>
+                <input type="text" id="regName" required minlength="2" placeholder="Jānis Bērziņš">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="reg-email">E-pasts</label>
+                <input type="email" id="regEmail" required placeholder="janis@example.com">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="reg-phone">Telefons</label>
+                <input type="tel" id="regPhone" required placeholder="+371 20000000">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="reg-pass">Parole</label>
+                <input type="password" id="regPass" required minlength="6">
+                <p class="text-xs text-gray-400 mt-1" data-lang="reg-pass-hint">Demo režīms: parole tiek saglabāta tikai pārlūkā.</p>
+            </div>
+            <div class="flex items-start gap-2">
+                <input type="checkbox" id="regConsent" required class="w-5 h-5 mt-1">
+                <label for="regConsent" class="text-sm text-gray-600" data-lang="reg-consent">Piekrītu biedrības noteikumiem un privātuma politikai</label>
+            </div>
+            <button type="submit" class="btn-primary w-full text-lg py-3" data-lang="reg-submit">Reģistrēties</button>
+        </form>
+        <p class="text-center text-sm text-gray-400 mt-4" data-lang="reg-login">Jau esat biedrs? <a href="#" id="switchToLogin" class="text-accent-green underline">Ienākt</a></p>
+    </div>
+</section><!-- ========== FOOTER ========== -->
+<footer class="bg-primary-dark text-gray-400 section-padding pb-6 text-sm">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 mb-6">
+        <div>
+            <h4 class="text-white font-semibold mb-2">Latvijas Sapnis (LS)</h4>
+            <p data-lang="footer-desc">Sabiedriskā organizācija Latvijas labā.</p>
+            <p class="mt-2 text-xs" data-lang="footer-disclaimer">Mēs esam ārpus politikas. Nekādas naidīgas izpausmes.</p>
+        </div>
+        <div>
+            <h4 class="text-white font-semibold mb-2" data-lang="footer-contacts">Kontakti</h4>
+            <p>info@latvijassapnis.lv</p>
+            <p>Rīga, Latvija</p>
+        </div>
+        <div>
+            <h4 class="text-white font-semibold mb-2" data-lang="footer-follow">Seko mums</h4>
+            <p>Facebook · Twitter · LinkedIn</p>
+        </div>
+    </div>
+    <div class="text-center border-t border-gray-700 pt-6 text-xs">
+        &copy; 2025 Latvijas Sapnis. Visas tiesības aizsargātas.
+    </div>
+</footer>
+
+<!-- ========== TOAST ========== -->
+<div id="toast"></div>
+
+<!-- ========== LOGIN MODAL ========== -->
+<div id="loginModal" class="modal-overlay hidden">
+    <div class="modal-content relative">
+        <button id="closeLoginModal" class="absolute top-3 right-4 text-2xl leading-none text-gray-400 hover:text-black">&times;</button>
+        <h3 class="text-xl font-bold mb-4" data-lang="login-title">Ienākt</h3>
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="login-email">E-pasts</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1" data-lang="login-pass">Parole</label>
+                <input type="password" id="loginPass" required>
+            </div>
+            <button type="submit" class="btn-primary w-full" data-lang="login-btn">Ienākt</button>
+        </form>
+        <p class="text-center text-sm text-gray-400 mt-3"><a href="#" id="switchToRegister" class="text-accent-green underline" data-lang="login-switch">Reģistrēties</a></p>
+    </div>
+</div>
+
+<!-- ========== DASHBOARD MODAL ========== -->
+<div id="dashboardModal" class="modal-overlay hidden">
+    <div class="bg-white rounded-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto mx-4 p-6 relative">
+        <button id="closeDashboard" class="absolute top-3 right-4 text-2xl leading-none text-gray-400 hover:text-black">&times;</button>
+        <div class="flex flex-wrap items-center gap-4 mb-6">
+            <h2 class="text-xl font-bold" data-lang="dash-title">Biedra kabinets</h2>
+            <span id="dashUserName" class="text-accent-green font-medium"></span>
+            <button id="logoutBtn" class="ml-auto text-sm text-red-500 underline" data-lang="dash-logout">Iziet</button>
+        </div>
+        <div class="flex gap-4 border-b mb-6 overflow-x-auto">
+            <button class="dashboard-tab active pb-2 px-1" data-tab="profile" data-lang="dash-tab-profile">Profils</button>
+            <button class="dashboard-tab pb-2 px-1" data-tab="wallet" data-lang="dash-tab-wallet">Maks</button>
+            <button class="dashboard-tab pb-2 px-1" data-tab="pools" data-lang="dash-tab-pools">Pūli</button>
+            <button class="dashboard-tab pb-2 px-1" data-tab="voting" data-lang="dash-tab-voting">Balsošana</button>
+            <button class="dashboard-tab pb-2 px-1" data-tab="treasury" data-lang="dash-tab-treasury">Kase</button>
+            <button class="dashboard-tab pb-2 px-1 hidden" data-tab="admin" id="adminTab" data-lang="dash-tab-admin">Admin</button>
+        </div>
+        <div id="dashContent"></div>
+    </div>
+</div>
+
+<!-- ========== PRIVACY MODAL ========== -->
+<div id="privacyModal" class="modal-overlay hidden">
+    <div class="modal-content relative max-w-2xl">
+        <button id="closePrivacyModal" class="absolute top-3 right-4 text-2xl leading-none text-gray-400 hover:text-black">&times;</button>
+        <h3 class="text-xl font-bold mb-4" data-lang="privacy-title">Privātuma politika (demo)</h3>
+        <p class="text-sm text-gray-600 mb-3" data-lang="privacy-text1">Šī ir demo versija. Datu apstrādes politika tiks publicēta pirms reģistrācijas sākuma.</p>
+        <p class="text-sm text-gray-600" data-lang="privacy-text2">Pašlaik dati tiek saglabāti tikai jūsu pārlūkā (localStorage) un netiek nosūtīti uz serveri.</p>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+
+const LANG = {
+    lv: {
+        'nav-about':'Par mums','nav-how':'Kā tas darbojas','nav-values':'Vērtības','nav-rules':'Noteikumi','nav-join':'Pievienoties',
+        'hero-title':'Latvijas Sapnis (LS)','hero-slogan':'Kopā par drošu un stipru Latviju','hero-join':'Pievienoties','hero-learn':'Uzzināt vairāk','hero-disclaimer':'Ārpus politikas · Bez naida · Latvijas labā',
+        'about-title':'Par sabiedrisko organizāciju','about-sub':'Cilvēku apvienība labestības punktu, pakalpojumu un ideju apmaiņai Latvijas labā.',
+        'how-title':'Kā tas darbojas','how-sub':'Vienkārši soļi, lai sāktu darboties kopienā.',
+        'values-title':'Mūsu vērtības','values-sub':'Principi, kas mūs vada.',
+        'rules-title':'Noteikumi un pamatprincipi','rules-sub':'Īss kopsavilkums. Pilns statūts tiks publicēts vēlāk.',
+        'reg-title':'Pievienoties Latvijas Sapnim','reg-sub':'Aizpildiet reģistrācijas formu, lai kļūtu par biedru.',
+        'reg-name':'Vārds, uzvārds','reg-email':'E-pasts','reg-phone':'Telefons','reg-pass':'Parole','reg-pass-hint':'Demo režīms: parole tiek saglabāta tikai pārlūkā.','reg-consent':'Piekrītu biedrības noteikumiem un privātuma politikai','reg-submit':'Reģistrēties','reg-login':'Jau esat biedrs? Ienākt',
+        'login-title':'Ienākt','login-email':'E-pasts','login-pass':'Parole','login-btn':'Ienākt','login-switch':'Reģistrēties',
+        'dash-title':'Biedra kabinets','dash-logout':'Iziet',
+        'dash-tab-profile':'Profils','dash-tab-wallet':'Maks','dash-tab-pools':'Pūli','dash-tab-voting':'Balsošana','dash-tab-treasury':'Kase','dash-tab-admin':'Admin',
+        'footer-desc':'Sabiedriskā organizācija Latvijas labā.','footer-contacts':'Kontakti','footer-follow':'Seko mums','footer-disclaimer':'Mēs esam ārpus politikas. Nekādas naidīgas izpausmes.',
+        'privacy-title':'Privātuma politika (demo)','privacy-text1':'Šī ir demo versija. Datu apstrādes politika tiks publicēta pirms reģistrācijas sākuma.','privacy-text2':'Pašlaik dati tiek saglabāti tikai jūsu pārlūkā (localStorage) un netiek nosūtīti uz serveri.',
+        'about-1':'Labestības punkti','about-1d':'Nopelniet punktus, palīdzot citiem un veicot labus darbus.',
+        'about-2':'Preču un pakalpojumu apmaiņa','about-2d':'Apmainiet punktus pret pakalpojumiem un precēm kopienā.',
+        'about-3':'Sabiedriskās iniciatīvas','about-3d':'Enerģija, pārtika, veselība, atkritumu pārstrāde — kopā darām.',
+        'about-4':'Kopienas balss','about-4d':'Katram biedram ir tiesības ierosināt un balsot.',
+        'how-1':'Reģistrācija','how-1d':'Izveido profilu un pievienojies kopienai.',
+        'how-2':'Labestības maks','how-2d':'Saņem punktus par dalību un iniciatīvām.',
+        'how-3':'Pūli un iniciatīvas','how-3d':'Piedalies projektos, kas maina Latviju.',
+        'how-4':'Balsošana blokķēdē','how-4d':'Katra balss ir caurspīdīga un fiksēta.',
+        'how-5':'Apmaiņa','how-5d':'Izmanto punktus precēm un pakalpojumiem.',
+        'val-1':'Ārpus politikas','val-1d':'Darbojamies tikai Latvijas labā, bez politiskās piederības.',
+        'val-2':'Bez naida','val-2d':'Nekādas nesaticības — tikai cieņa un sadarbība.',
+        'val-3':'Caurspīdīgums','val-3d':'Kopējā kase — visi redz, kur tiek novirzīti līdzekļi.',
+        'rules-1':'Organizācija ir ārpus politikas. Nekādas partijas, nekādas politiskās prasības.',
+        'rules-2':'Nekādas naidīgas izpausmes — pēc tautības, reliģijas, dzimuma vai citām pazīmēm.',
+        'rules-3':'Visi lēmumi tiek pieņemti atklāti, balsojot kopienā.',
+        'rules-4':'Kopējā kase ir publiska: visi redz, kur un cik līdzekļu novirzīts.',
+        'rules-5':'Katrs biedrs var ierosināt projektu un piedalīties tā īstenošanā.',
+        'rules-6':'Organizācija darbojas tikai Latvijas un tās iedzīvotāju labā.',
+        'dash-profile-name':'Vārds','dash-profile-email':'E-pasts','dash-profile-phone':'Telefons',
+        'dash-wallet-balance':'Atlikums','dash-wallet-history':'Darījumu vēsture','dash-wallet-topup':'Papildināt maku',
+        'dash-pool-title':'Aktīvie pūli','dash-pool-goal':'Mērķis','dash-pool-raised':'Savākts','dash-pool-support':'Atbalstīt',
+        'dash-vote-title':'Balsošanas','dash-vote-action':'Balsot',
+        'dash-treasury-title':'Kopējā kase','dash-treasury-total':'Kopējais atlikums','dash-treasury-list':'Pēdējie darījumi',
+        'dash-admin-title':'Administrēšana',
+    },
+    ru: {
+        'nav-about':'О нас','nav-how':'Как это работает','nav-values':'Ценности','nav-rules':'Правила','nav-join':'Присоединиться',
+        'hero-title':'Latvijas Sapnis (LS)','hero-slogan':'Вместе за безопасную и сильную Латвию','hero-join':'Присоединиться','hero-learn':'Узнать больше','hero-disclaimer':'Вне политики · Без ненависти · На благо Латвии',
+        'about-title':'Об общественной организации','about-sub':'Объединение людей для обмена баллами добра, услугами и идеями на благо Латвии.',
+        'how-title':'Как это работает','how-sub':'Простые шаги для начала работы в сообществе.',
+        'values-title':'Наши ценности','values-sub':'Принципы, которыми мы руководствуемся.',
+        'rules-title':'Правила и основные принципы','rules-sub':'Краткое изложение. Полный устав будет опубликован позже.',
+        'reg-title':'Присоединиться к Latvijas Sapnis','reg-sub':'Заполните регистрационную форму, чтобы стать членом.',
+        'reg-name':'Имя, фамилия','reg-email':'Эл. почта','reg-phone':'Телефон','reg-pass':'Пароль','reg-pass-hint':'Демо-режим: пароль сохраняется только в браузере.','reg-consent':'Согласен с правилами организации и политикой конфиденциальности','reg-submit':'Зарегистрироваться','reg-login':'Уже член? Войти',
+        'login-title':'Войти','login-email':'Эл. почта','login-pass':'Пароль','login-btn':'Войти','login-switch':'Зарегистрироваться',
+        'dash-title':'Кабинет члена','dash-logout':'Выйти',
+        'dash-tab-profile':'Профиль','dash-tab-wallet':'Кошелёк','dash-tab-pools':'Пулы','dash-tab-voting':'Голосование','dash-tab-treasury':'Касса','dash-tab-admin':'Админ',
+        'footer-desc':'Общественная организация на благо Латвии.','footer-contacts':'Контакты','footer-follow':'Следите за нами','footer-disclaimer':'Мы вне политики. Никаких враждебных проявлений.',
+        'privacy-title':'Политика конфиденциальности (демо)','privacy-text1':'Это демо-версия. Политика обработки данных будет опубликована до начала регистрации.','privacy-text2':'Сейчас данные сохраняются только в вашем браузере (localStorage) и не отправляются на сервер.',
+        'about-1':'Баллы добра','about-1d':'Зарабатывайте баллы, помогая другим и совершая добрые дела.',
+        'about-2':'Обмен товарами и услугами','about-2d':'Обменивайте баллы на услуги и товары в сообществе.',
+        'about-3':'Общественные инициативы','about-3d':'Энергия, еда, здоровье, переработка отходов — делаем вместе.',
+        'about-4':'Голос сообщества','about-4d':'Каждый член может предлагать и голосовать.',
+        'how-1':'Регистрация','how-1d':'Создайте профиль и присоединитесь.',
+        'how-2':'Кошелёк добра','how-2d':'Получайте баллы за участие и инициативы.',
+        'how-3':'Пулы и инициативы','how-3d':'Участвуйте в проектах, меняющих Латвию.',
+        'how-4':'Голосование в блокчейне','how-4d':'Каждый голос прозрачен и зафиксирован.',
+        'how-5':'Обмен','how-5d':'Используйте баллы для товаров и услуг.',
+        'val-1':'Вне политики','val-1d':'Действуем только на благо Латвии, без политической принадлежности.',
+        'val-2':'Без ненависти','val-2d':'Никакой вражды — только уважение и сотрудничество.',
+        'val-3':'Прозрачность','val-3d':'Общая касса — все видят, куда направляются средства.',
+        'rules-1':'Организация вне политики. Никаких партий, никаких политических требований.',
+        'rules-2':'Никаких враждебных проявлений — по национальности, религии, полу или другим признакам.',
+        'rules-3':'Все решения принимаются открыто, голосованием в сообществе.',
+        'rules-4':'Общая касса публична: все видят, куда и сколько средств направлено.',
+        'rules-5':'Каждый член может предложить проект и участвовать в его реализации.',
+        'rules-6':'Организация действует только на благо Латвии и её жителей.',
+        'dash-profile-name':'Имя','dash-profile-email':'Эл. почта','dash-profile-phone':'Телефон',
+        'dash-wallet-balance':'Баланс','dash-wallet-history':'История транзакций','dash-wallet-topup':'Пополнить кошелёк',
+        'dash-pool-title':'Активные пулы','dash-pool-goal':'Цель','dash-pool-raised':'Собрано','dash-pool-support':'Поддержать',
+        'dash-vote-title':'Голосования','dash-vote-action':'Голосовать',
+        'dash-treasury-title':'Общая касса','dash-treasury-total':'Общий остаток','dash-treasury-list':'Последние транзакции',
+        'dash-admin-title':'Администрирование',
+    }
+};
+
+// SVG icons for about cards
+const aboutIcons = [
+    '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="#2d7a5a" stroke-width="1.5"><path d="M12 21s-7-4.5-9-9.5C1.5 7 4 4 7.5 4c2 0 3.5 1 4.5 2.5C13 5 14.5 4 16.5 4 20 4 22.5 7 21 11.5 19 16.5 12 21 12 21z"/></svg>',
+    '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="#2d7a5a" stroke-width="1.5"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
+    '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="#2d7a5a" stroke-width="1.5"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>',
+    '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="#2d7a5a" stroke-width="1.5"><path d="M12 3v18"/><path d="M5 10l7-7 7 7"/><circle cx="12" cy="15" r="3"/></svg>'
+];
+
+const aboutCards = aboutIcons.map((icon, i) => ({
+    icon,
+    key: 'about-' + (i + 1),
+    descKey: 'about-' + (i + 1) + 'd'
+}));
+
+const howSteps = [
+    { icon: '1', key: 'how-1', descKey: 'how-1d' },
+    { icon: '2', key: 'how-2', descKey: 'how-2d' },
+    { icon: '3', key: 'how-3', descKey: 'how-3d' },
+    { icon: '4', key: 'how-4', descKey: 'how-4d' },
+    { icon: '5', key: 'how-5', descKey: 'how-5d' }
+];
+
+const values = [
+    { key: 'val-1', descKey: 'val-1d' },
+    { key: 'val-2', descKey: 'val-2d' },
+    { key: 'val-3', descKey: 'val-3d' }
+];
+
+const rules = ['rules-1','rules-2','rules-3','rules-4','rules-5','rules-6'];
+
+// demo data
+let users = [];
+let pools = [
+    { id:'p1', title:{lv:'Taksometrs Latvijai',ru:'Такси Латвии'}, goal:50000, raised:32400 },
+    { id:'p2', title:{lv:'Saules paneļi mājai',ru:'Солнечные панели на дом'}, goal:30000, raised:15800 },
+    { id:'p3', title:{lv:'Hidroponika pagrabā',ru:'Гидропоника в подвале'}, goal:20000, raised:9200 }
+];
+let votes = [
+    { id:'v1', title:{lv:'Enerģētikas nozares vadītājs',ru:'Руководитель энергетической отрасли'}, candidates:['A. Kalniņš','I. Ozola'], voted:false },
+    { id:'v2', title:{lv:'Veselības nozares vadītājs',ru:'Руководитель отрасли здравоохранения'}, candidates:['L. Bērziņa','M. Liepa'], voted:false }
+];
+let treasuryLog = [
+    { desc:{lv:'Ziedojums no SIA "Zaļā nākotne"',ru:'Пожертвование от SIA "Zaļā nākotne"'}, amount:1500, date:'2025-03-10' },
+    { desc:{lv:'Dalībnieka iemaksa',ru:'Взнос участника'}, amount:200, date:'2025-03-11' },
+    { desc:{lv:'Saules paneļu projekts',ru:'Проект солнечных панелей'}, amount:-800, date:'2025-03-12' }
+];
+
+let currentLang = 'lv';
+let currentUser = null;
+
+function t(key, lang) {
+    lang = lang || currentLang;
+    return LANG[lang]?.[key] || LANG['lv']?.[key] || key;
+}
+
+function renderAbout(data) {
+    return data.map(c =>
+        `<article class="bg-gray-50 rounded-xl p-5 text-center card-hover">${c.icon}
+            <h3 class="text-lg font-semibold mb-2">${t(c.key)}</h3>
+            <p class="text-sm text-gray-600">${t(c.descKey)}</p>
+        </article>`
+    ).join('');
+}
+
+function renderHow(data) {
+    return data.map(h =>
+        `<div class="bg-white rounded-xl p-5 text-center border border-gray-200 card-hover">
+            <span class="inline-block w-10 h-10 bg-accent-green text-white rounded-full text-lg font-bold leading-10 mb-3">${h.icon}</span>
+            <h3 class="font-semibold mb-1">${t(h.key)}</h3>
+            <p class="text-sm text-gray-500">${t(h.descKey)}</p>
+        </div>`
+    ).join('');
+}
+
+function renderValues(data) {
+    return data.map(v =>
+        `<div class="bg-primary-mid rounded-xl p-6 text-center">
+            <h3 class="text-xl font-semibold text-accent-gold mb-3">${t(v.key)}</h3>
+            <p class="opacity-85">${t(v.descKey)}</p>
+        </div>`
+    ).join('');
+}
+
+function renderRules() {
+    return rules.map(key => `<li>${t(key)}</li>`).join('');
+}
+
+function renderWalletHistory() {
+    if (!currentUser) return '';
+    const tx = currentUser.transactions || [];
+    if (tx.length === 0) return `<p class="text-gray-400 text-sm">${t('dash-wallet-history')} — nav darījumu</p>`;
+    return tx.map(tx => `<div class="flex justify-between border-b py-2 text-sm"><span>${tx.desc}</span><span class="${tx.amount >= 0 ? 'text-green-600' : 'text-red-500'}">${tx.amount >= 0 ? '+' : ''}${tx.amount}</span></div>`).join('');
+}
+
+function renderPools() {
+    return pools.map(p =>
+        `<div class="bg-white border rounded-xl p-4 card-hover">
+            <h4 class="font-semibold">${p.title[currentLang]}</h4>
+            <div class="mt-2 text-sm"><span>${t('dash-pool-goal')}: ${p.goal} €</span><br><span>${t('dash-pool-raised')}: ${p.raised} €</span></div>
+            <div class="w-full bg-gray-200 rounded h-2 mt-2"><div class="bg-accent-green h-2 rounded" style="width:${Math.min(100, (p.raised/p.goal)*100)}%"></div></div>
+            <button class="btn-primary text-sm mt-3 w-full pool-support" data-id="${p.id}">${t('dash-pool-support')}</button>
+        </div>`
+    ).join('');
+}
+
+function renderVotes() {
+    return votes.map(v =>
+        `<div class="bg-white border rounded-xl p-4 card-hover">
+            <h4 class="font-semibold">${v.title[currentLang]}</h4>
+            <p class="text-sm text-gray-500 mt-1">${v.candidates.join(' / ')}</p>
+            <button class="btn-outline text-sm mt-3 vote-btn ${v.voted ? 'opacity-50 pointer-events-none' : ''}" data-id="${v.id}">${v.voted ? 'Balsots' : t('dash-vote-action')}</button>
+        </div>`
+    ).join('');
+}
+
+function renderTreasury() {
+    const total = treasuryLog.reduce((sum, tx) => sum + tx.amount, 0);
+    return `
+        <p class="text-lg font-bold mb-4">${t('dash-treasury-total')}: <span class="text-accent-green">${total} €</span></p>
+        <div class="space-y-2">${treasuryLog.map(tx => `<div class="flex justify-between bg-gray-50 rounded p-3 text-sm"><span>${tx.desc[currentLang]}</span><span class="${tx.amount >= 0 ? 'text-green-600' : 'text-red-500'}">${tx.amount} €</span><span class="text-gray-400">${tx.date}</span></div>`).join('')}</div>
+    `;
+}
+
+function renderAdmin() {
+    return `
+        <h3 class="font-bold text-lg mb-3">${t('dash-admin-title')}</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-50 rounded-xl p-4"><h4 class="font-semibold">Biedri (${users.length})</h4><ul class="text-sm mt-2">${users.map(u => `<li>${u.name} (${u.email})</li>`).join('')}</ul></div>
+            <div class="bg-gray-50 rounded-xl p-4"><h4 class="font-semibold">Pūli (${pools.length})</h4><ul class="text-sm mt-2">${pools.map(p => `<li>${p.title[currentLang]} — ${p.raised}/${p.goal} €</li>`).join('')}</ul></div>
+            <div class="bg-gray-50 rounded-xl p-4"><h4 class="font-semibold">Balsošanas (${votes.length})</h4><ul class="text-sm mt-2">${votes.map(v => `<li>${v.title[currentLang]} ${v.voted ? '(balsots)' : ''}</li>`).join('')}</ul></div>
+        </div>
+    `;
+}
+
+function renderDashboard(tab) {
+    if (!currentUser) return;
+    const content = document.getElementById('dashContent');
+    let html = '';
+    switch(tab) {
+        case 'profile':
+            html = `<div class="space-y-2"><p><strong>${t('dash-profile-name')}:</strong> ${currentUser.name}</p><p><strong>${t('dash-profile-email')}:</strong> ${currentUser.email}</p><p><strong>${t('dash-profile-phone')}:</strong> ${currentUser.phone}</p></div>`;
+            break;
+        case 'wallet':
+            html = `<p class="text-2xl font-bold mb-3">${t('dash-wallet-balance')}: <span class="text-accent-green">${currentUser.balance || 0} punkti</span></p>
+                    <h4 class="font-semibold mt-4 mb-2">${t('dash-wallet-history')}</h4>
+                    ${renderWalletHistory()}
+                    <button id="topupBtn" class="btn-primary mt-6">${t('dash-wallet-topup')}</button>
+                    <div id="topupOptions" class="hidden mt-4 p-4 bg-gray-50 rounded-xl space-y-3">
+                        <p class="font-medium">Izvēlies veidu:</p>
+                        <a href="https://paypal.me/latvijassapnis" target="_blank" class="block btn-primary text-center">PayPal</a>
+                        <div class="border-t pt-3 text-sm"><p>Bankas pārskaitījums:</p><p class="font-mono text-xs bg-white p-2 rounded">LV00HABA0001234567890<br>BIC: HABALV22<br>Latvijas Sapnis</p></div>
+                    </div>`;
+            break;
+        case 'pools':
+            html = `<h3 class="font-bold text-lg mb-4">${t('dash-pool-title')}</h3><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${renderPools()}</div>`;
+            break;
+        case 'voting':
+            html = `<h3 class="font-bold text-lg mb-4">${t('dash-vote-title')}</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${renderVotes()}</div>`;
+            break;
+        case 'treasury':
+            html = `<h3 class="font-bold text-lg mb-4">${t('dash-treasury-title')}</h3>${renderTreasury()}`;
+            break;
+        case 'admin':
+            html = renderAdmin();
+            break;
+        default: html = '';
+    }
+    content.innerHTML = html;
+    const topupBtn = document.getElementById('topupBtn');
+    if (topupBtn) {
+        topupBtn.addEventListener('click', () => {
+            document.getElementById('topupOptions').classList.toggle('hidden');
+        });
+    }
+}
+
+function mountAll() {
+    document.getElementById('about-grid').innerHTML = renderAbout(aboutCards);
+    document.getElementById('how-grid').innerHTML = renderHow(howSteps);
+    document.getElementById('values-grid').innerHTML = renderValues(values);
+    document.getElementById('rules-list').innerHTML = renderRules();
+}
+
+mountAll();
+
+function applyLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.lang-btn[data-lang="${lang}"]`).classList.add('active');
+    document.querySelectorAll('[data-lang]').forEach(el => {
+        const key = el.getAttribute('data-lang');
+        el.textContent = t(key);
+    });
+    mountAll();
+    if (currentUser) {
+        const activeTab = document.querySelector('.dashboard-tab.active');
+        if (activeTab) renderDashboard(activeTab.getAttribute('data-tab'));
+    }
+}
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang')));
+});
+
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+    document.getElementById('mobileNav').classList.toggle('hidden');
+});
+
+document.addEventListener('click', function(e) {
+    const link = e.target.closest('a[href^="#"]');
+    if (link) {
+        e.preventDefault();
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('mobileNav').classList.add('hidden');
+        return;
+    }
+    if (e.target.id === 'switchToLogin') {
+        e.preventDefault();
+        document.getElementById('loginModal').classList.remove('hidden');
+        return;
+    }
+    if (e.target.id === 'closeLoginModal' || e.target.closest('#loginModal') === e.target) {
+        document.getElementById('loginModal').classList.add('hidden');
+        return;
+    }
+    if (e.target.id === 'switchToRegister') {
+        e.preventDefault();
+        document.getElementById('loginModal').classList.add('hidden');
+        document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    if (e.target.id === 'loginBtn') {
+        document.getElementById('loginModal').classList.remove('hidden');
+        return;
+    }
+    if (e.target.id === 'closeDashboard' || e.target.closest('#dashboardModal') === e.target) {
+        document.getElementById('dashboardModal').classList.add('hidden');
+        return;
+    }
+    if (e.target.id === 'closePrivacyModal' || e.target.closest('#privacyModal') === e.target) {
+        document.getElementById('privacyModal').classList.add('hidden');
+        return;
+    }
+    const tab = e.target.closest('.dashboard-tab');
+    if (tab) {
+        document.querySelectorAll('.dashboard-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderDashboard(tab.getAttribute('data-tab'));
+        return;
+    }
+    if (e.target.id === 'logoutBtn') {
+        currentUser = null;
+        document.getElementById('dashboardModal').classList.add('hidden');
+        document.getElementById('loginBtn').textContent = t('login-title');
+        showToast('Izrakstīts');
+        return;
+    }
+    const supportBtn = e.target.closest('.pool-support');
+    if (supportBtn && currentUser) {
+        showToast('Paldies par atbalstu! (demo)');
+        return;
+    }
+    const voteBtn = e.target.closest('.vote-btn');
+    if (voteBtn && currentUser) {
+        const vid = voteBtn.getAttribute('data-id');
+        const v = votes.find(v => v.id === vid);
+        if (v && !v.voted) {
+            v.voted = true;
+            renderDashboard('voting');
+            showToast('Jūsu balss ir reģistrēta! (demo)');
+        }
+        return;
+    }
+});
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const consent = document.getElementById('regConsent').checked;
+
+    if (!name || !email || !phone || !pass || !consent) {
+        showToast('Lūdzu aizpildiet visus obligātos laukus');
+        return;
+    }
+    if (!email.includes('@')) { showToast('Nederīgs e-pasts'); return; }
+    if (pass.length < 6) { showToast('Parolei jābūt vismaz 6 rakstzīmēm'); return; }
+
+    if (users.find(u => u.email === email)) {
+        showToast('Šis e-pasts jau reģistrēts');
+        return;
+    }
+
+    const user = {
+        id: 'u' + Date.now(),
+        name, email, phone,
+        password: pass,
+        balance: 100,
+        transactions: [{ desc:'Sveiciena bonuss', amount:100 }],
+        role: users.length === 0 ? 'admin' : 'member'
+    };
+    users.push(user);
+    showToast('Reģistrācija veiksmīga! Varat ienākt.');
+    this.reset();
+});
+
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const user = users.find(u => u.email === email && u.password === pass);
+    if (!user) {
+        if (users.length === 0) {
+            const demoUser = {
+                id:'u0', name:'Jānis Bērziņš', email:email || 'janis@demo.lv', phone:'+37120000000',
+                password: pass || 'parole123',
+                balance:250, transactions:[{ desc:'Sākuma bonuss', amount:250 }],
+                role:'admin'
+            };
+            users.push(demoUser);
+            currentUser = demoUser;
+            document.getElementById('loginModal').classList.add('hidden');
+            openDashboard();
+            showToast('Izveidots demo profils!');
+            return;
+        }
+        showToast('Nepareizs e-pasts vai parole');
+        return;
+    }
+    currentUser = user;
+    document.getElementById('loginModal').classList.add('hidden');
+    openDashboard();
+    showToast('Sveicināti, ' + user.name + '!');
+});
+
+function openDashboard() {
+    document.getElementById('dashUserName').textContent = currentUser.name;
+    document.getElementById('adminTab').classList.toggle('hidden', currentUser.role !== 'admin');
+    document.getElementById('dashboardModal').classList.remove('hidden');
+    const firstTab = document.querySelector('.dashboard-tab');
+    if (firstTab) {
+        document.querySelectorAll('.dashboard-tab').forEach(t => t.classList.remove('active'));
+        firstTab.classList.add('active');
+        renderDashboard(firstTab.getAttribute('data-tab'));
+    }
+}
+
+function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// seed demo admin
+if (users.length === 0) {
+    users.push({
+        id:'u_admin', name:'Admin LS', email:'admin@latvijassapnis.lv', phone:'+37129999999',
+        password:'admin123', balance:500, transactions:[{ desc:'Administrācijas bonuss', amount:500 }],
+        role:'admin'
+    });
+}
+
+console.log('Latvijas Sapnis — demo režīms.');
+</script>
+</body>
+</html>
